@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet" />
+<title>Loto 5 Plus</title>
+<style>
+:root{
+  --navH:64px;
+  --green:#148f3d;
+  --green2:#2f9b47;
+  --green-dark:#0c7130;
+  --bg:#f3f4f3;
+  --card:#ffffff;
+  --text:#1f1f1f;
+  --muted:#777;
+  --line:rgba(0,0,0,.11);
+  --shadow:0 6px 18px rgba(0,0,0,.12);
+  --danger:#c62828;
+  --win:#25e42b;
+  --lose:#ff5548;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+body.dark{
+  --bg:#101210;--card:#1b1e1b;--text:#fff;--muted:#b9b9b9;--line:rgba(255,255,255,.13);--shadow:0 6px 18px rgba(0,0,0,.75)
+}
+button,a,.tap{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;outline:none!important;touch-action:manipulation}
+button:focus,button:active,a:focus,a:active{outline:none!important}
+input,textarea,select{font:inherit}
+.app{height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto;background:var(--bg)}
+.header{height:72px;flex:0 0 72px;background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 2px 7px rgba(0,0,0,.2);z-index:30}
+.brand{text-align:center;line-height:1.05}
+.brand-title{font-size:22px;font-weight:950;letter-spacing:.7px}
+.brand-sub{font-size:12px;font-weight:700;opacity:.95;margin-top:5px}
+.theme{position:absolute;right:13px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#fff;font-size:23px;padding:7px;cursor:pointer}
+.main{position:relative;flex:1;min-height:0;overflow:hidden}
+.view{position:absolute;inset:0 0 var(--navH) 0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px 18px;display:none}
+.view.active{display:block}
+.nav{height:var(--navH);position:absolute;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:40;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;border:0;background:transparent;color:#666;font-size:11.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:5px 2px}
+body.dark .nav button{color:#aaa}
+.nav .ico{font-size:20px;line-height:1}
+.nav button.active{color:var(--green);font-weight:950}
+.card{background:var(--card);border-radius:17px;box-shadow:var(--shadow);padding:14px;margin-bottom:11px;border:1px solid var(--line)}
+.hero{padding:0;overflow:hidden}
+.hero-green{background:linear-gradient(160deg,#0f903c 0%,#319a49 72%,#49a95b 100%);color:#fff;padding:18px 14px 20px;position:relative}
+.hero-green:after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.20) 1.5px,transparent 1.8px);background-size:17px 17px;opacity:.22;pointer-events:none}
+.hero-content{position:relative;z-index:1;text-align:center}
+.hero-label{font-size:13px;font-weight:800;opacity:.95}
+.hero-date{font-size:19px;font-weight:950;margin-top:3px}
+.hero-draw{font-size:13px;font-weight:800;margin-top:3px;opacity:.95}
+.balls{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;align-items:center}
+.ball{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;color:#111;border:2px solid #111;box-shadow:0 5px 10px rgba(0,0,0,.20);font-size:21px;font-weight:950}
+.ball.small{width:39px;height:39px;font-size:16px;border-width:1.5px;box-shadow:0 2px 7px rgba(0,0,0,.14)}
+.ball.hit{background:#2ee83a;border-color:#15921d;color:#071d09}
+.result-panel{padding:17px 12px 13px}
+.result-title{text-align:center;font-size:13px;color:var(--muted);font-weight:900;margin-bottom:11px;text-transform:uppercase;letter-spacing:.4px}
+.pozo{margin-top:15px;text-align:center;background:rgba(20,143,61,.10);border:1px solid rgba(20,143,61,.24);border-radius:14px;padding:10px}
+.pozo .smalltxt{font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase}
+.pozo .money{font-size:19px;font-weight:950;color:var(--green);margin-top:2px}
+.btn{width:100%;border:0;border-radius:13px;padding:12px 11px;font-size:14px;font-weight:900;cursor:pointer;margin-top:9px}
+.btn-black{background:#080808;color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-gray{background:#e2e2e2;color:#111}
+body.dark .btn-gray{background:#353535;color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-outline{background:transparent;color:var(--green);border:2px solid var(--green)}
+.btn-mini{width:auto;margin:0;border:0;border-radius:10px;padding:8px 9px;background:#0a0a0a;color:#fff;font-size:11px;font-weight:900;cursor:pointer}
+h2{font-size:21px;margin:0;font-weight:950}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.subtext{font-size:12px;font-weight:700;line-height:1.4}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.top-spacer{width:72px;flex:0 0 72px}
+.top-row h2{flex:1;text-align:center}
+/* ===== MIS JUGADAS - MISMA ESTÉTICA QUE QUINI 6 ===== */
+.list-box{margin-top:10px}
+.list-box.scroll-box{max-height:322px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid rgba(0,0,0,.32);border-radius:8px;padding:4px}
+body.dark .list-box.scroll-box{border-color:rgba(255,255,255,.32)}
+.empty{text-align:center;padding:18px 10px;color:var(--muted);font-weight:800;font-size:13px}
+.play{display:block;border:1px solid #ddd;background:#fff;border-radius:12px;margin-bottom:10px;padding:10px 10px 9px;box-shadow:0 2px 6px rgba(0,0,0,.08);cursor:pointer;color:#111}
+body.dark .play{background:#202020;border-color:#444;box-shadow:0 2px 6px rgba(0,0,0,.9)}
+.play:last-child{margin-bottom:0}
+.play.win{background:var(--win)!important;border-color:#18b51d!important;color:#111!important}
+.play.lose{background:var(--lose)!important;border-color:#e03e32!important;color:#111!important}
+.play-head{font-size:12px;font-weight:950;line-height:1.15;margin-bottom:2px;color:#111}
+.play-nums{font-size:clamp(15px,4.6vw,18px);font-weight:950;letter-spacing:.45px;line-height:1.12;white-space:nowrap;overflow:hidden;text-overflow:clip;color:#111}
+.play-note{font-size:12px;font-weight:900;line-height:1.15;margin-top:3px;color:#111;opacity:1}
+.play-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:6px;flex-wrap:nowrap;width:100%}
+.details-link{border:0;background:transparent;color:#111!important;font-weight:950;font-size:13px;line-height:1;cursor:pointer;padding:5px 2px;margin:0;white-space:nowrap}
+.state-emoji{width:26px;height:26px;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;color:#111;font-weight:900;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif;flex:0 0 26px}
+.mono-emoji{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif}
+.iconbtn{border:0;background:transparent;font-size:20px;line-height:1;cursor:pointer;padding:0 2px;min-width:30px;height:28px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px}
+.fav{color:#111!important;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:21px;font-weight:950}
+.fav.on{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif;font-size:18px}
+.play.win .play-head,.play.win .play-nums,.play.win .play-note,.play.lose .play-head,.play.lose .play-nums,.play.lose .play-note,body.dark .play.win .play-head,body.dark .play.win .play-nums,body.dark .play.win .play-note,body.dark .play.lose .play-head,body.dark .play.lose .play-nums,body.dark .play.lose .play-note{color:#111!important}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px}
+th,td{text-align:center;padding:10px 6px;font-size:12px;border-top:1px solid var(--line)}
+th{border-top:0;background:rgba(0,0,0,.055);font-weight:950}
+body.dark th{background:rgba(255,255,255,.06)}
+td{font-weight:800}
+.back{border:0;background:transparent;color:var(--green);font-weight:900;font-size:14px;padding:4px 0;cursor:pointer}
+.section-title{font-size:13px;font-weight:950;text-transform:uppercase;letter-spacing:.35px;color:var(--green);margin:12px 0 7px}
+select,.input,.textarea{width:100%;border:1px solid #c9c9c9;border-radius:11px;background:#fff;color:#111;padding:10px;font-weight:800;font-size:14px}
+body.dark select,body.dark .input,body.dark .textarea{background:#101010;color:#fff;border-color:#474747}
+.textarea{min-height:115px;resize:vertical;user-select:text;-webkit-user-select:text}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.statusbox{margin-top:10px;border-radius:13px;padding:10px;text-align:center;font-weight:900;font-size:13px;background:rgba(20,143,61,.10);border:1px solid rgba(20,143,61,.2)}
+.draw-card{border:1px solid var(--line);border-radius:14px;padding:11px;margin-top:9px}
+.draw-meta{text-align:center;font-size:12px;color:var(--muted);font-weight:850;margin-bottom:9px}
+.hitline{text-align:center;font-size:14px;font-weight:950;margin-top:9px}
+.info-box{background:rgba(20,143,61,.10);border:1px solid rgba(20,143,61,.22);border-radius:14px;padding:13px;font-size:13px;line-height:1.55;font-weight:750}
+.info-box strong{color:var(--green)}
+.whatsapp-icon{font-size:52px;text-align:center;margin:4px 0 5px}
+.roulette-wheel{width:205px;height:205px;border-radius:50%;margin:8px auto 12px;background:conic-gradient(from 0deg,#0f7b34 0deg 10deg,#f3f3f3 10deg 20deg,#0a0a0a 20deg 30deg,#0f7b34 30deg 40deg,#f3f3f3 40deg 50deg,#0a0a0a 50deg 60deg,#0f7b34 60deg 70deg,#f3f3f3 70deg 80deg,#0a0a0a 80deg 90deg,#0f7b34 90deg 100deg,#f3f3f3 100deg 110deg,#0a0a0a 110deg 120deg,#0f7b34 120deg 130deg,#f3f3f3 130deg 140deg,#0a0a0a 140deg 150deg,#0f7b34 150deg 160deg,#f3f3f3 160deg 170deg,#0a0a0a 170deg 180deg,#0f7b34 180deg 190deg,#f3f3f3 190deg 200deg,#0a0a0a 200deg 210deg,#0f7b34 210deg 220deg,#f3f3f3 220deg 230deg,#0a0a0a 230deg 240deg,#0f7b34 240deg 250deg,#f3f3f3 250deg 260deg,#0a0a0a 260deg 270deg,#0f7b34 270deg 280deg,#f3f3f3 280deg 290deg,#0a0a0a 290deg 300deg,#0f7b34 300deg 310deg,#f3f3f3 310deg 320deg,#0a0a0a 320deg 330deg,#0f7b34 330deg 340deg,#f3f3f3 340deg 350deg,#0a0a0a 350deg 360deg);border:10px solid #ddd;box-shadow:0 7px 20px rgba(0,0,0,.25);position:relative;transition:transform 1.25s cubic-bezier(.17,.67,.22,1)}
+.roulette-wheel:after{content:"5";position:absolute;width:70px;height:70px;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;background:#fff;color:#111;border:5px solid var(--green);font-size:34px;font-weight:950;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.pointer{width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid #e52525;margin:0 auto -14px;position:relative;z-index:2}
+.generated{min-height:52px;display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.chip{display:flex;align-items:center;gap:5px;border-radius:999px;background:rgba(20,143,61,.12);border:1px solid rgba(20,143,61,.30);padding:6px 8px;font-weight:950}
+.chip button{border:0;background:transparent;color:var(--danger);font-size:18px;font-weight:950;cursor:pointer;line-height:1}
+.modal-overlay,.picker-overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:100;display:none;align-items:center;justify-content:center}
+.modal{width:92%;max-width:390px;max-height:91vh;overflow-y:auto;background:var(--card);color:var(--text);border-radius:17px;padding:15px;box-shadow:0 14px 40px rgba(0,0,0,.34)}
+.modal-title{text-align:center;font-size:18px;font-weight:950;margin-bottom:6px}
+.modal-sub{text-align:center;font-size:12px;color:var(--muted);font-weight:750;margin-bottom:10px}
+.modal-buttons{display:flex;gap:8px;margin-top:11px}
+.modal-buttons button{flex:1}
+.error{min-height:18px;text-align:center;color:var(--danger);font-size:12px;font-weight:900;margin-top:6px}
+.picker-overlay{align-items:stretch;background:rgba(0,0,0,.74)}
+.picker{width:100%;max-width:480px;height:100vh;background:var(--bg);display:flex;flex-direction:column;margin:0 auto}
+.picker-head{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 7px rgba(0,0,0,.22)}
+.picker-head-title{font-weight:950;font-size:16px}
+.picker-head-sub{font-size:11px;font-weight:700;margin-top:2px;opacity:.95}
+.picker-close{border:0;background:transparent;color:#fff;font-size:27px;cursor:pointer;padding:4px 7px}
+.picker-body{flex:1;min-height:0;overflow-y:auto;padding:10px}
+.picker-selected{background:var(--card);border-radius:14px;padding:10px;box-shadow:var(--shadow);margin-bottom:10px}
+.picker-count{text-align:center;font-size:13px;font-weight:950;margin-bottom:8px}
+.picker-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;background:var(--card);border-radius:14px;padding:10px;box-shadow:var(--shadow)}
+.num-btn{aspect-ratio:1;border-radius:50%;border:2px solid #cfcfcf;background:#fff;color:#111;font-size:16px;font-weight:950;cursor:pointer}
+body.dark .num-btn{background:#292929;color:#fff;border-color:#555}
+.num-btn.on{background:var(--green);color:#fff;border-color:var(--green-dark)}
+.picker-foot{padding:10px;background:var(--card);border-top:1px solid var(--line)}
+.share-list{max-height:35vh;overflow-y:auto;display:flex;flex-direction:column;gap:7px;margin:9px 0}
+.share-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:9px;cursor:pointer}
+.share-row.on{border-color:var(--green);box-shadow:0 0 0 2px rgba(20,143,61,.14)}
+.check{width:28px;height:28px;border-radius:8px;border:2px solid #999;display:flex;align-items:center;justify-content:center;font-weight:950;flex:0 0 28px}
+.share-row.on .check{background:var(--green);border-color:var(--green);color:#fff}
+.share-info{min-width:0}
+.share-name{font-size:11px;font-weight:900}
+.share-nums{font-size:15px;font-weight:950;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);z-index:300;background:#050505;color:#fff;border-radius:12px;padding:10px 13px;font-size:13px;font-weight:800;display:none;max-width:92%;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.toast.show{display:block}
+.hidden{display:none!important}
+/* ===== RULETA COMPACTA ===== */
+#view-ruleta{padding:7px 9px 10px}
+#view-ruleta .card{padding:10px 11px;margin-bottom:7px;border-radius:15px}
+#view-ruleta h2{font-size:19px;line-height:1.1}
+#view-ruleta .card:nth-child(2) h2{font-size:17px!important}
+#view-ruleta .roulette-wheel{width:175px;height:175px;margin:3px auto 7px;border-width:8px}
+#view-ruleta .roulette-wheel:after{width:58px;height:58px;border-width:4px;font-size:29px}
+#view-ruleta .pointer{border-left-width:11px;border-right-width:11px;border-top-width:20px;margin:0 auto -12px}
+#view-ruleta .generated{min-height:0;margin-top:5px;gap:5px}
+#view-ruleta .generated:empty{display:none;margin:0}
+#view-ruleta .generated .ball{width:42px;height:42px;font-size:18px}
+#view-ruleta .chips{margin:5px 0;gap:5px}
+#view-ruleta .chips:empty{display:none;margin:0}
+#view-ruleta .chip{padding:5px 7px}
+#view-ruleta .btn{padding:9px 10px;margin-top:6px}
+@media(max-width:360px){.ball{width:43px;height:43px;font-size:19px}.picker-grid{gap:5px}.num-btn{font-size:14px}.header{height:68px;flex-basis:68px}.brand-title{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      <div class="brand-title">LOTO 5 PLUS</div>
+      <div class="brand-sub" id="header-sub">Último sorteo</div>
+    </div>
+    <button class="theme" id="btn-theme" aria-label="Cambiar tema">🌙</button>
+  </header>
+
+  <main class="main">
+    <!-- ÚLTIMO -->
+    <section class="view active" id="view-ultimo">
+      <div class="card hero">
+        <div class="hero-green">
+          <div class="hero-content">
+            <div class="hero-label">RESULTADOS</div>
+            <div class="hero-date" id="ultimo-fecha"></div>
+            <div class="hero-draw" id="ultimo-sorteo"></div>
+          </div>
+        </div>
+        <div class="result-panel">
+          <div class="result-title">Números sorteados</div>
+          <div class="balls" id="ultimo-numeros"></div>
+          <div class="pozo">
+            <div class="smalltxt">Próximo pozo estimado</div>
+            <div class="money" id="ultimo-pozo"></div>
+          </div>
+          <button class="btn btn-black" id="btn-detalles-ultimo">DETALLES</button>
+        </div>
+      </div>
+      <div class="card hidden" id="ultimo-detalles-card">
+        <div class="top-row">
+          <button class="back" id="btn-cerrar-detalles">← Volver</button>
+          <h2>Detalles</h2>
+          <span style="width:60px"></span>
+        </div>
+        <div class="center subtext" id="detalle-meta"></div>
+        <div class="balls" id="detalle-numeros" style="margin-top:10px"></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Aciertos</th><th>Ganadores</th><th>Premio por apuesta</th></tr></thead>
+          <tbody id="detalle-premios"></tbody>
+        </table></div>
+        <div class="statusbox" id="detalle-proximo"></div>
+        <div class="subtext muted center" style="margin-top:8px">Resultados cargados desde el extracto oficial de Lotería de la Ciudad.</div>
+      </div>
+    </section>
+
+    <!-- JUGADAS -->
+    <section class="view" id="view-jugadas">
+      <div id="jugadas-home">
+        <div class="card">
+          <div class="top-row">
+            <span class="top-spacer"></span>
+            <h2>Mis jugadas</h2>
+            <button class="btn-mini" id="btn-share">Compartir<br>jugadas</button>
+          </div>
+          <div id="lista-jugadas" class="list-box"></div>
+          <button class="btn btn-danger" id="btn-delete-all">Borrar TODAS las jugadas</button>
+          <button class="btn btn-black" id="btn-add-play">Agregar jugada</button>
+          <button class="btn btn-gray" id="btn-last-draws">Últimos sorteos</button>
+        </div>
+      </div>
+
+      <div id="jugadas-detail" class="hidden">
+        <div class="card">
+          <div class="top-row"><button class="back" data-back-jugadas>← Mis jugadas</button><h2 id="detail-play-title">Jugada</h2><span style="width:70px"></span></div>
+          <div class="section-title">Jugada seleccionada</div>
+          <div class="balls" id="detail-play-nums"></div>
+          <div id="detail-play-result"></div>
+        </div>
+      </div>
+
+      <div id="last-draws" class="hidden">
+        <div class="card">
+          <div class="top-row"><button class="back" data-back-jugadas>← Mis jugadas</button><h2>Últimos sorteos</h2><span style="width:70px"></span></div>
+          <div class="section-title">Elegir jugada guardada</div>
+          <select id="compare-play"><option value="">— Seleccionar —</option></select>
+          <button class="btn btn-outline" id="btn-custom-compare">Elegir 5 números manualmente</button>
+          <div class="section-title">Números elegidos</div>
+          <div class="balls" id="compare-chosen"><span class="muted subtext">Todavía no elegiste una jugada.</span></div>
+          <div class="section-title">Elegir sorteo</div>
+          <select id="compare-draw"></select>
+          <div id="compare-result"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- WHATSAPP -->
+    <section class="view" id="view-whatsapp">
+      <div class="card">
+        <div class="whatsapp-icon">💬</div>
+        <h2 class="center">Atención por WhatsApp</h2>
+        <div class="subtext muted center" style="margin-top:10px">Consultanos para recibir más información sobre cómo realizar tu jugada.</div>
+        <div class="info-box" style="margin-top:13px;text-align:center">
+          <strong>Loto 5 Plus</strong><br>
+          También realizamos Quini 6, Loto Plus, Telekino y Brinco.
+        </div>
+        <a class="btn btn-green" style="display:block;text-align:center;text-decoration:none" href="whatsapp://send?phone=5493873538411&text=Hola%2C%20me%20pueden%20pasar%20informaci%C3%B3n%20sobre%20Loto%205%20Plus">Contactar por WhatsApp</a>
+      </div>
+    </section>
+
+    <!-- RULETA -->
+    <section class="view" id="view-ruleta">
+      <div class="card">
+        <h2 class="center">Ruleta de la Suerte</h2>
+        <div class="pointer"></div>
+        <div class="roulette-wheel" id="wheel"></div>
+        <div class="generated" id="generated"></div>
+        <button class="btn btn-green" id="btn-generate">Generar 5 números</button>
+        <button class="btn btn-black" id="btn-save-generated" disabled>Guardar jugada</button>
+        <button class="btn btn-gray" id="btn-clear-generated">Limpiar</button>
+      </div>
+      <div class="card">
+        <h2 class="center" style="font-size:18px">Combinar con mis números</h2>
+        <div class="chips" id="combo-chips"></div>
+        <button class="btn btn-outline" id="btn-pick-combo">Elegir números</button>
+        <button class="btn btn-green" id="btn-combine">Combinar</button>
+      </div>
+    </section>
+
+    <nav class="nav">
+      <button class="active" data-tab="ultimo"><span class="ico">🏠</span><span>Último</span></button>
+      <button data-tab="jugadas"><span class="ico">✅</span><span>Jugadas</span></button>
+      <button data-tab="whatsapp"><span class="ico">💬</span><span>WhatsApp</span></button>
+      <button data-tab="ruleta"><span class="ico">🎡</span><span>Ruleta</span></button>
+    </nav>
+  </main>
+</div>
+
+<!-- PICKER -->
+<div class="picker-overlay" id="picker-overlay">
+  <div class="picker">
+    <div class="picker-head">
+      <div><div class="picker-head-title" id="picker-title">Elegí tus 5 números</div><div class="picker-head-sub" id="picker-sub">Tocá para marcar / desmarcar</div></div>
+      <button class="picker-close" id="picker-x">✕</button>
+    </div>
+    <div class="picker-body">
+      <div class="picker-selected"><div class="picker-count" id="picker-count">Seleccionados: 0 / 5</div><div class="balls" id="picker-selected"></div></div>
+      <div class="picker-grid" id="picker-grid"></div>
+    </div>
+    <div class="picker-foot"><button class="btn btn-gray" id="picker-cancel" style="margin-top:0">Cerrar</button></div>
+  </div>
+</div>
+
+<!-- GUARDAR -->
+<div class="modal-overlay" id="save-modal">
+  <div class="modal">
+    <div class="modal-title">Guardar jugada</div>
+    <div class="modal-sub">Elegí un nombre para esta jugada.</div>
+    <input class="input" id="save-name" maxlength="35" placeholder="Nombre de la jugada" />
+    <div class="balls" id="save-preview" style="margin-top:11px"></div>
+    <div class="error" id="save-error"></div>
+    <div class="modal-buttons"><button class="btn btn-gray" id="save-cancel">Cancelar</button><button class="btn btn-black" id="save-confirm">Guardar</button></div>
+  </div>
+</div>
+
+<!-- EDITAR -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-title">Editar jugada</div>
+    <div class="modal-sub">Podés cambiar el nombre y los números.</div>
+    <input class="input" id="edit-name" maxlength="35" placeholder="Nombre de la jugada" />
+    <div class="balls" id="edit-preview" style="margin-top:11px"></div>
+    <button class="btn btn-outline" id="edit-numbers">Cambiar números</button>
+    <div class="error" id="edit-error"></div>
+    <div class="modal-buttons"><button class="btn btn-gray" id="edit-cancel">Cancelar</button><button class="btn btn-black" id="edit-confirm">Guardar cambios</button></div>
+  </div>
+</div>
+
+<!-- BORRAR -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <div class="modal-title" id="confirm-title">Confirmar</div>
+    <div class="modal-sub" id="confirm-text"></div>
+    <div class="modal-buttons"><button class="btn btn-gray" id="confirm-no">Cancelar</button><button class="btn btn-danger" id="confirm-yes">Eliminar</button></div>
+  </div>
+</div>
+
+<!-- COMPARTIR -->
+<div class="modal-overlay" id="share-modal">
+  <div class="modal">
+    <div class="top-row" style="margin-bottom:3px"><span style="width:40px"></span><div class="modal-title" style="flex:1;margin:0">Compartir jugadas</div><button class="iconbtn" id="share-x">✕</button></div>
+    <div class="row2"><button class="btn btn-gray" id="share-all">Todas</button><button class="btn btn-gray" id="share-none">Ninguna</button></div>
+    <div class="share-list" id="share-list"></div>
+    <textarea class="textarea" id="share-text" readonly></textarea>
+    <div class="row2"><button class="btn btn-green" id="share-copy">Copiar</button><button class="btn btn-black" id="share-wa">WhatsApp</button></div>
+    <div class="subtext muted center" id="share-status" style="margin-top:7px"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+
+// ================================================================
+// LOTO 5 PLUS - Base inicial
+// Fuente oficial prevista para resultados:
+// https://loto5.loteriadelaciudad.gob.ar/
+// Reglas: 5 números distintos entre 0 y 36.
+// ================================================================
+const STORAGE_JUGADAS = "loto5plus_mis_jugadas_v1";
+const STORAGE_TEMA = "loto5plus_tema_global";
+const MIN_NUM = 0;
+const MAX_NUM = 36;
+const PICK = 5;
+
+// ÚNICAMENTE los últimos 10 sorteos cargados en esta versión.
+// No se usa historial completo. El primer elemento es el último sorteo oficial disponible al crear esta base.
+const SORTEOS = [
+  {numero:"1457", fecha:"15/08/2026", fechaLarga:"Sábado 15/08/2026", numeros:["01","04","07","08","16"], premios:[
+    {aciertos:"5", ganadores:"Vacante", premio:"$ 48.338.910,00"},
+    {aciertos:"4", ganadores:"17", premio:"$ 4.103.100,00"},
+    {aciertos:"3", ganadores:"603", premio:"Recupera valor apuesta simple"}
+  ], proximoPozo:"$ 60.000.000,00", proximoSorteo:"22/08/2026 22:30"},
+  {numero:"1456", fecha:"08/08/2026", fechaLarga:"Sábado 08/08/2026", numeros:["01","14","17","26","31"], premios:[
+    {aciertos:"5", ganadores:"Vacante", premio:"$ 0,00"},
+    {aciertos:"4", ganadores:"21", premio:"$ 190.320,00"},
+    {aciertos:"3", ganadores:"433", premio:"$ 1.000,00"}
+  ], proximoPozo:"$ 48.000.000", proximoSorteo:"15/08/2026 22:30"},
+  {numero:"1455", fecha:"01/08/2026", numeros:["02","11","15","22","33"]},
+  {numero:"1454", fecha:"25/07/2026", numeros:["21","22","25","34","36"]},
+  {numero:"1453", fecha:"18/07/2026", numeros:["07","10","11","23","33"]},
+  {numero:"1452", fecha:"11/07/2026", numeros:["05","07","19","20","34"]},
+  {numero:"1451", fecha:"04/07/2026", numeros:["01","09","23","26","35"]},
+  {numero:"1450", fecha:"27/06/2026", numeros:["02","06","13","32","35"]},
+  {numero:"1449", fecha:"19/06/2026", numeros:["00","14","20","21","36"]},
+  {numero:"1448", fecha:"13/06/2026", numeros:["01","08","10","22","35"]}
+];
+const ULTIMO = SORTEOS[0];
+
+let jugadas = [];
+let pendingSave = [];
+let editIndex = -1;
+let editNums = [];
+let pickerMode = "new";
+let pickerSelection = [];
+let comboChosen = [];
+let generatedNums = [];
+let compareNums = [];
+let shareSelected = new Set();
+let confirmAction = null;
+let toastTimer = null;
+let wheelTurns = 0;
+
+const $ = id => document.getElementById(id);
+const fmt2 = n => String(parseInt(n,10)).padStart(2,"0");
+const sortNums = arr => (arr || []).map(fmt2).sort((a,b)=>Number(a)-Number(b));
+const uniqueValid = arr => {
+  const out=[];
+  (arr||[]).forEach(v=>{ const n=parseInt(v,10); if(Number.isInteger(n)&&n>=MIN_NUM&&n<=MAX_NUM){ const s=fmt2(n); if(!out.includes(s)) out.push(s); } });
+  return sortNums(out);
+};
+function todayDMY(){ const d=new Date(); return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear(); }
+function dmyToTime(v){ const p=String(v||"").split("/"); if(p.length!==3)return 0; return new Date(Number(p[2]),Number(p[1])-1,Number(p[0]),12,0,0).getTime(); }
+function esc(s){ return String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;","'":"&#39;"}[c])); }
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2200); }
+function openModal(id){ $(id).style.display="flex"; }
+function closeModal(id){ $(id).style.display="none"; }
+function drawBalls(el, nums, hitSet){ el.innerHTML=""; (nums||[]).forEach(n=>{ const d=document.createElement("div"); d.className="ball"+(hitSet&&hitSet.has(fmt2(n))?" hit":""); d.textContent=fmt2(n); el.appendChild(d); }); }
+function countHits(a,b){ const set=new Set((b||[]).map(fmt2)); return (a||[]).map(fmt2).reduce((c,n)=>c+(set.has(n)?1:0),0); }
+function duplicatePlay(nums, except=-1){ const key=sortNums(nums).join(","); return jugadas.some((j,i)=>i!==except&&sortNums(j.numeros).join(",")===key); }
+
+// ===== TEMA =====
+function applyTheme(t){ document.body.classList.toggle("dark",t==="dark"); $("btn-theme").textContent=t==="dark"?"☀️":"🌙"; }
+function loadTheme(){ let t="light"; try{ t=localStorage.getItem(STORAGE_TEMA)||"light"; }catch(e){} applyTheme(t); }
+$("btn-theme").addEventListener("click",()=>{ const t=document.body.classList.contains("dark")?"light":"dark"; try{localStorage.setItem(STORAGE_TEMA,t)}catch(e){} applyTheme(t); });
+
+// ===== NAVEGACIÓN =====
+const tabSub={ultimo:"Último sorteo",jugadas:"Controlar jugadas",whatsapp:"WhatsApp",ruleta:"Ruleta de la Suerte"};
+function showTab(tab){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $("view-"+tab).classList.add("active");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+  $("header-sub").textContent=tabSub[tab]||"";
+  if(tab==="jugadas"){ showJugadasHome(); loadJugadas(); renderJugadas(); }
+  document.querySelectorAll(".view").forEach(v=>v.scrollTop=0);
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+
+// ===== ÚLTIMO RESULTADO =====
+function renderLatest(){
+  $("ultimo-fecha").textContent=ULTIMO.fechaLarga||ULTIMO.fecha;
+  $("ultimo-sorteo").textContent="Sorteo N° "+ULTIMO.numero;
+  drawBalls($("ultimo-numeros"),ULTIMO.numeros);
+  $("ultimo-pozo").textContent=ULTIMO.proximoPozo||"—";
+  $("detalle-meta").textContent=(ULTIMO.fechaLarga||ULTIMO.fecha)+" • Sorteo N° "+ULTIMO.numero;
+  drawBalls($("detalle-numeros"),ULTIMO.numeros);
+  $("detalle-premios").innerHTML=(ULTIMO.premios||[]).map(r=>`<tr><td>${esc(r.aciertos)}</td><td>${esc(r.ganadores)}</td><td>${esc(r.premio)}</td></tr>`).join("");
+  $("detalle-proximo").textContent="Próximo sorteo: "+(ULTIMO.proximoSorteo||"—")+" • Pozo estimado: "+(ULTIMO.proximoPozo||"—");
+}
+$("btn-detalles-ultimo").addEventListener("click",()=>{ document.querySelector("#view-ultimo .hero").classList.add("hidden"); $("ultimo-detalles-card").classList.remove("hidden"); $("view-ultimo").scrollTop=0; $("header-sub").textContent="Detalles"; });
+$("btn-cerrar-detalles").addEventListener("click",()=>{ document.querySelector("#view-ultimo .hero").classList.remove("hidden"); $("ultimo-detalles-card").classList.add("hidden"); $("header-sub").textContent="Último sorteo"; });
+
+// ===== STORAGE JUGADAS =====
+function normalizePlay(j,i){
+  const nums=uniqueValid(j&&j.numeros);
+  return {nombre:String(j&&j.nombre||("Jugada "+(i+1))).slice(0,35),numeros:nums.slice(0,5),fecha:String(j&&j.fecha||todayDMY()),favoritoAt:j&&j.favoritoAt?Number(j.favoritoAt):null};
+}
+function loadJugadas(){
+  try{ const raw=JSON.parse(localStorage.getItem(STORAGE_JUGADAS)||"[]"); jugadas=Array.isArray(raw)?raw.map(normalizePlay).filter(j=>j.numeros.length===5):[]; }catch(e){ jugadas=[]; }
+}
+function saveJugadas(){ try{localStorage.setItem(STORAGE_JUGADAS,JSON.stringify(jugadas));}catch(e){} }
+function visualOrder(){
+  return jugadas.map((j,i)=>({i,t:j.favoritoAt||0})).sort((a,b)=>{ if(!!b.t!==!!a.t)return b.t-a.t; if(a.t&&b.t)return a.t-b.t; return a.i-b.i; }).map(x=>x.i);
+}
+function favNumber(index){ const favs=visualOrder().filter(i=>jugadas[i]&&jugadas[i].favoritoAt); const p=favs.indexOf(index); return p>=0?p+1:""; }
+function playState(j){
+  const hits=countHits(j.numeros,ULTIMO.numeros);
+  if(hits>=3) return {type:"win",emoji:"🏆",label:hits+" aciertos",hits};
+  return {type:"lose",emoji:"😔",label:hits+" aciertos",hits};
+}
+function renderJugadas(){
+  const box=$("lista-jugadas");
+  box.innerHTML="";
+  box.classList.toggle("scroll-box",jugadas.length>4);
+
+  if(!jugadas.length){
+    box.classList.remove("scroll-box");
+    box.innerHTML='<div class="empty">Todavía no tenés jugadas guardadas.</div>';
+    return;
+  }
+
+  visualOrder().forEach(idx=>{
+    const j=jugadas[idx], st=playState(j), div=document.createElement("div");
+    div.className="play "+st.type;
+    const favN=favNumber(idx);
+    const fechaTxt=j.fecha?` (${esc(j.fecha)})`:"";
+    const nota=st.type==="win"?"Con premio en último sorteo":"Sin premio en último sorteo";
+    const favTxt=j.favoritoAt?`⭐${favN}`:"☆";
+
+    div.dataset.cardDetail=String(idx);
+    div.innerHTML=
+      `<div class="play-head">${esc(j.nombre)}${fechaTxt}</div>`+
+      `<div class="play-nums">${sortNums(j.numeros).join("-")}</div>`+
+      `<div class="play-note">${nota}</div>`+
+      `<div class="play-actions">`+
+        `<button class="details-link" data-detail="${idx}">Detalles</button>`+
+        `<span class="state-emoji" aria-hidden="true">${st.emoji}</span>`+
+        `<button class="iconbtn fav ${j.favoritoAt?"on":""}" data-fav="${idx}" title="Favorito">${favTxt}</button>`+
+        `<button class="iconbtn" data-edit="${idx}" title="Editar">✏️</button>`+
+        `<button class="iconbtn" data-del="${idx}" title="Eliminar">🗑️</button>`+
+      `</div>`;
+    box.appendChild(div);
+  });
+
+  box.querySelectorAll("[data-detail]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();openPlayDetail(Number(b.dataset.detail))}));
+  box.querySelectorAll("[data-fav]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();toggleFav(Number(b.dataset.fav))}));
+  box.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();openEdit(Number(b.dataset.edit))}));
+  box.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();askDelete(Number(b.dataset.del))}));
+  box.querySelectorAll("[data-card-detail]").forEach(card=>card.addEventListener("click",()=>openPlayDetail(Number(card.dataset.cardDetail))));
+}
+function toggleFav(i){ if(!jugadas[i])return; jugadas[i].favoritoAt=jugadas[i].favoritoAt?null:Date.now(); saveJugadas(); renderJugadas(); toast(jugadas[i].favoritoAt?"Jugada marcada como favorita":"Favorito quitado"); }
+
+function hideJugadasSubs(){ ["jugadas-home","jugadas-detail","last-draws"].forEach(id=>$(id).classList.add("hidden")); }
+function showJugadasHome(){ hideJugadasSubs(); $("jugadas-home").classList.remove("hidden"); $("header-sub").textContent="Controlar jugadas"; }
+document.querySelectorAll("[data-back-jugadas]").forEach(b=>b.addEventListener("click",()=>{showJugadasHome();renderJugadas();}));
+
+function openPlayDetail(i){
+  const j=jugadas[i]; if(!j)return; hideJugadasSubs(); $("jugadas-detail").classList.remove("hidden"); $("header-sub").textContent="Detalle de jugada";
+  $("detail-play-title").textContent=j.nombre; drawBalls($("detail-play-nums"),j.numeros);
+  const st=playState(j), hitSet=new Set(ULTIMO.numeros.filter(n=>j.numeros.includes(n)));
+  const box=$("detail-play-result");
+  const hits=countHits(j.numeros,ULTIMO.numeros);
+  box.innerHTML=`<div class="section-title">Último sorteo</div><div class="draw-card"><div class="draw-meta">${ULTIMO.fecha} • Sorteo N° ${ULTIMO.numero}</div><div class="balls" id="tmp-detail-balls"></div><div class="hitline">Coincidencias: ${hits} / 5 ${hits>=3?'<span class="mono-emoji">🏆</span>':''}</div></div>`;
+  drawBalls($("tmp-detail-balls"),ULTIMO.numeros,hitSet);
+  $("view-jugadas").scrollTop=0;
+}
+
+// ===== PICKER =====
+function buildPicker(){
+  const grid=$("picker-grid"); grid.innerHTML="";
+  for(let n=MIN_NUM;n<=MAX_NUM;n++){
+    const b=document.createElement("button"); b.type="button"; b.className="num-btn"; b.textContent=fmt2(n); b.dataset.num=fmt2(n);
+    b.addEventListener("click",()=>togglePickerNumber(b.dataset.num)); grid.appendChild(b);
+  }
+}
+function openPicker(mode, initial=[]){
+  pickerMode=mode; pickerSelection=uniqueValid(initial).slice(0,5);
+  const limits=mode==="combo"?4:5;
+  $("picker-title").textContent=mode==="combo"?"Elegí de 1 a 4 números":"Elegí tus 5 números";
+  $("picker-sub").textContent=mode==="combo"?"La ruleta completará hasta 5":"Tocá para marcar / desmarcar";
+  refreshPicker(limits); $("picker-overlay").style.display="flex";
+}
+function refreshPicker(limit){
+  const lim=limit||((pickerMode==="combo")?4:5);
+  document.querySelectorAll(".num-btn").forEach(b=>b.classList.toggle("on",pickerSelection.includes(b.dataset.num)));
+  $("picker-count").textContent="Seleccionados: "+pickerSelection.length+" / "+lim;
+  drawBalls($("picker-selected"),pickerSelection);
+}
+function closePicker(){ $("picker-overlay").style.display="none"; }
+function togglePickerNumber(n){
+  const limit=pickerMode==="combo"?4:5;
+  if(pickerSelection.includes(n)){ pickerSelection=pickerSelection.filter(x=>x!==n); refreshPicker(limit); return; }
+  if(pickerSelection.length>=limit){ toast("Podés elegir hasta "+limit+" números."); return; }
+  pickerSelection.push(n); pickerSelection=sortNums(pickerSelection); refreshPicker(limit);
+  if(pickerMode!=="combo"&&pickerSelection.length===5){
+    const selected=pickerSelection.slice(); setTimeout(()=>{ closePicker(); pickerDone(selected); },120);
+  }
+}
+function pickerDone(nums){
+  if(pickerMode==="new") openSave(nums);
+  else if(pickerMode==="edit"){ editNums=nums.slice(); drawBalls($("edit-preview"),editNums); }
+  else if(pickerMode==="compare"){ compareNums=nums.slice(); $("compare-play").value=""; renderCompare(); }
+}
+function cancelPickerUser(){
+  if(pickerMode==="combo") comboChosen=pickerSelection.slice();
+  closePicker();
+  if(pickerMode==="combo") renderComboChips();
+  if(pickerMode==="edit") openModal("edit-modal");
+}
+$("picker-x").addEventListener("click",cancelPickerUser);
+$("picker-cancel").addEventListener("click",cancelPickerUser);
+$("picker-overlay").addEventListener("click",e=>{ if(e.target===$("picker-overlay")) cancelPickerUser(); });
+
+// ===== AGREGAR / GUARDAR =====
+$("btn-add-play").addEventListener("click",()=>openPicker("new",[]));
+function openSave(nums){ pendingSave=sortNums(nums); if(pendingSave.length!==5)return; $("save-name").value="Jugada "+(jugadas.length+1); drawBalls($("save-preview"),pendingSave); $("save-error").textContent=""; openModal("save-modal"); setTimeout(()=>$("save-name").select(),80); }
+$("save-cancel").addEventListener("click",()=>closeModal("save-modal"));
+$("save-confirm").addEventListener("click",()=>{
+  if(pendingSave.length!==5){ $("save-error").textContent="Elegí 5 números."; return; }
+  if(duplicatePlay(pendingSave)){ $("save-error").textContent="Números ya agregados."; toast("Números ya agregados"); return; }
+  const name=$("save-name").value.trim()||("Jugada "+(jugadas.length+1));
+  jugadas.push({nombre:name.slice(0,35),numeros:sortNums(pendingSave),fecha:todayDMY(),favoritoAt:null}); saveJugadas(); renderJugadas(); closeModal("save-modal"); showTab("jugadas"); toast("Jugada guardada ✅");
+});
+
+// ===== EDITAR =====
+function openEdit(i){ const j=jugadas[i]; if(!j)return; editIndex=i; editNums=j.numeros.slice(); $("edit-name").value=j.nombre; drawBalls($("edit-preview"),editNums); $("edit-error").textContent=""; openModal("edit-modal"); }
+$("edit-cancel").addEventListener("click",()=>closeModal("edit-modal"));
+$("edit-numbers").addEventListener("click",()=>{ closeModal("edit-modal"); openPicker("edit",editNums); });
+// Al cerrar picker en modo edit, reabrimos el modal si ya hay 5 números.
+const originalPickerDone=pickerDone;
+pickerDone=function(nums){
+  if(pickerMode==="edit"){ editNums=nums.slice(); drawBalls($("edit-preview"),editNums); closePicker(); openModal("edit-modal"); return; }
+  if(pickerMode==="new") openSave(nums);
+  else if(pickerMode==="compare"){ compareNums=nums.slice(); $("compare-play").value=""; renderCompare(); }
+};
+$("edit-confirm").addEventListener("click",()=>{
+  const j=jugadas[editIndex]; if(!j)return;
+  if(editNums.length!==5){ $("edit-error").textContent="Elegí 5 números."; return; }
+  if(duplicatePlay(editNums,editIndex)){ $("edit-error").textContent="Números ya agregados."; return; }
+  j.nombre=($("edit-name").value.trim()||j.nombre).slice(0,35); j.numeros=sortNums(editNums); saveJugadas(); renderJugadas(); closeModal("edit-modal"); toast("Jugada actualizada");
+});
+
+// ===== ELIMINAR =====
+function askConfirm(title,text,yesLabel,fn){ $("confirm-title").textContent=title; $("confirm-text").textContent=text; $("confirm-yes").textContent=yesLabel||"Confirmar"; confirmAction=fn; openModal("confirm-modal"); }
+function askDelete(i){ const j=jugadas[i]; if(!j)return; askConfirm("Eliminar jugada","¿Querés eliminar “"+j.nombre+"”?","Eliminar",()=>{jugadas.splice(i,1);saveJugadas();renderJugadas();toast("Jugada eliminada");}); }
+$("btn-delete-all").addEventListener("click",()=>{ if(!jugadas.length){toast("No hay jugadas para borrar");return;} askConfirm("Borrar todas","Esta acción eliminará todas tus jugadas guardadas.","Borrar todo",()=>{jugadas=[];saveJugadas();renderJugadas();toast("Jugadas eliminadas");}); });
+$("confirm-no").addEventListener("click",()=>closeModal("confirm-modal"));
+$("confirm-yes").addEventListener("click",()=>{ const fn=confirmAction; confirmAction=null; closeModal("confirm-modal"); if(typeof fn==="function")fn(); });
+
+// ===== ÚLTIMOS SORTEOS =====
+$("btn-last-draws").addEventListener("click",()=>{
+  hideJugadasSubs(); $("last-draws").classList.remove("hidden"); $("header-sub").textContent="Últimos sorteos"; fillCompareSelectors(); renderCompare(); $("view-jugadas").scrollTop=0;
+});
+function fillCompareSelectors(){
+  const p=$("compare-play"), old=p.value; p.innerHTML='<option value="">— Seleccionar —</option>';
+  visualOrder().forEach(i=>{ const j=jugadas[i],o=document.createElement("option");o.value=String(i);o.textContent=j.nombre+" ("+sortNums(j.numeros).join("-")+")";p.appendChild(o); }); p.value=old;
+  const d=$("compare-draw"), oldd=d.value; d.innerHTML=""; SORTEOS.forEach((s,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=s.fecha+" • Sorteo "+s.numero;d.appendChild(o)}); if(oldd)d.value=oldd;
+}
+$("compare-play").addEventListener("change",()=>{ const v=$("compare-play").value; compareNums=v===""?[]:jugadas[Number(v)].numeros.slice(); renderCompare(); });
+$("compare-draw").addEventListener("change",renderCompare);
+$("btn-custom-compare").addEventListener("click",()=>openPicker("compare",compareNums));
+function renderCompare(){
+  if(compareNums.length===5) drawBalls($("compare-chosen"),compareNums); else $("compare-chosen").innerHTML='<span class="muted subtext">Todavía no elegiste una jugada.</span>';
+  const s=SORTEOS[Number($("compare-draw").value||0)]||ULTIMO, box=$("compare-result");
+  const set=compareNums.length===5?new Set(s.numeros.filter(n=>compareNums.includes(n))):null;
+  box.innerHTML=`<div class="draw-card"><div class="draw-meta">${s.fecha} • Sorteo N° ${s.numero}</div><div class="balls" id="compare-draw-balls"></div><div class="hitline">${compareNums.length===5?`Coincidencias: ${countHits(compareNums,s.numeros)} / 5${countHits(compareNums,s.numeros)>=3?" 🏆":""}`:"Elegí una jugada para comparar."}</div></div>`;
+  drawBalls($("compare-draw-balls"),s.numeros,set);
+}
+
+// ===== UTILIDAD COPIAR TEXTO =====
+async function copyText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText){ try{await navigator.clipboard.writeText(text);return true}catch(e){} }
+  try{ const t=document.createElement("textarea");t.value=text;t.style.position="fixed";t.style.left="-9999px";document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();return true}catch(e){return false}
+}
+
+// ===== COMPARTIR =====
+$("btn-share").addEventListener("click",()=>{ if(!jugadas.length){toast("No hay jugadas para compartir");return;} shareSelected=new Set(jugadas.map((_,i)=>i)); renderShare(); openModal("share-modal"); });
+$("share-x").addEventListener("click",()=>closeModal("share-modal"));
+$("share-all").addEventListener("click",()=>{shareSelected=new Set(jugadas.map((_,i)=>i));renderShare()});
+$("share-none").addEventListener("click",()=>{shareSelected.clear();renderShare()});
+function shareLine(i){ const j=jugadas[i]; if(!j)return""; let s=sortNums(j.numeros).join("-"); const fn=favNumber(i); if(j.favoritoAt&&fn)s+=" ⭐"+fn; return s; }
+function shareText(){ return visualOrder().filter(i=>shareSelected.has(i)).map(shareLine).filter(Boolean).join("\n"); }
+function renderShare(){
+  const list=$("share-list");list.innerHTML="";
+  visualOrder().forEach(i=>{const j=jugadas[i],r=document.createElement("div");r.className="share-row "+(shareSelected.has(i)?"on":"");r.innerHTML=`<div class="check">${shareSelected.has(i)?"✓":""}</div><div class="share-info"><div class="share-name">${esc(j.nombre)}</div><div class="share-nums">${shareLine(i)}</div></div>`;r.addEventListener("click",()=>{shareSelected.has(i)?shareSelected.delete(i):shareSelected.add(i);renderShare()});list.appendChild(r)});
+  $("share-text").value=shareText(); $("share-status").textContent=shareSelected.size?shareSelected.size+" jugada(s) seleccionada(s)":"Seleccioná al menos una jugada.";
+}
+$("share-copy").addEventListener("click",async()=>{const t=shareText();if(!t){$("share-status").textContent="Seleccioná al menos una jugada.";return;}$("share-status").textContent=await copyText(t)?"Texto copiado ✅":"No se pudo copiar automáticamente";});
+$("share-wa").addEventListener("click",()=>{const t=shareText();if(!t){$("share-status").textContent="Seleccioná al menos una jugada.";return;} closeModal("share-modal"); try{window.location.href="whatsapp://send?text="+encodeURIComponent(t)}catch(e){toast("No se pudo abrir WhatsApp")}});
+
+// ===== RULETA =====
+function randomUnique(exclude=new Set()){ const pool=[];for(let n=MIN_NUM;n<=MAX_NUM;n++){const s=fmt2(n);if(!exclude.has(s))pool.push(s)};return pool[Math.floor(Math.random()*pool.length)]; }
+function genFive(seed=[]){ const out=uniqueValid(seed);const used=new Set(out);while(out.length<5){const n=randomUnique(used);used.add(n);out.push(n)}return sortNums(out); }
+function renderGenerated(){
+  if(generatedNums.length) drawBalls($("generated"),generatedNums);
+  else $("generated").innerHTML="";
+  $("btn-save-generated").disabled=generatedNums.length!==5;
+  $("btn-save-generated").style.opacity=generatedNums.length===5?"1":".45";
+}
+function spinWheel(){wheelTurns+=720+Math.floor(Math.random()*360);$("wheel").style.transform="rotate("+wheelTurns+"deg)";}
+$("btn-generate").addEventListener("click",()=>{spinWheel();generatedNums=[];renderGenerated();setTimeout(()=>{generatedNums=genFive();renderGenerated()},900)});
+$("btn-clear-generated").addEventListener("click",()=>{generatedNums=[];renderGenerated()});
+$("btn-save-generated").addEventListener("click",()=>{if(generatedNums.length===5)openSave(generatedNums)});
+$("btn-pick-combo").addEventListener("click",()=>openPicker("combo",comboChosen));
+function renderComboChips(){
+  const box=$("combo-chips");
+  box.innerHTML="";
+  if(!comboChosen.length) return;
+  comboChosen.forEach(n=>{
+    const c=document.createElement("div");
+    c.className="chip";
+    c.innerHTML=`<span>${n}</span><button type="button">×</button>`;
+    c.querySelector("button").addEventListener("click",()=>{
+      comboChosen=comboChosen.filter(x=>x!==n);
+      renderComboChips();
+    });
+    box.appendChild(c);
+  });
+}
+$("btn-combine").addEventListener("click",()=>{if(comboChosen.length<1){toast("Elegí al menos 1 número");return;}spinWheel();setTimeout(()=>{generatedNums=genFive(comboChosen);renderGenerated()},850)});
+
+// Cerrar modales tocando afuera
+["save-modal","edit-modal","confirm-modal","share-modal"].forEach(id=>$(id).addEventListener("click",e=>{if(e.target===$(id))closeModal(id)}));
+
+// ===== INICIO =====
+loadTheme();
+loadJugadas();
+buildPicker();
+renderLatest();
+renderJugadas();
+renderGenerated();
+renderComboChips();
+fillCompareSelectors();
+})();
+</script>
+</body>
+</html>
